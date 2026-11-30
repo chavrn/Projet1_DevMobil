@@ -16,4 +16,33 @@ export default class AutomatonWithPathfinding extends Automaton { //Fille de Aut
         return neighbors;
     }
 
+    initFlowMap() {
+        this.flowMap = [];
+        for (let row = 0; row < this.rows; row++) {
+            this.flowMap[row] = [];
+            for (let col = 0; col < this.cols; col++) {
+                this.flowMap[row][col] = false;
+            }
+        }
+    }
+
+    flowFieldTo(row, col) {
+        this.initFlowMap(); //Que des false§
+        const frontier = []; //liste d'attente
+        frontier.push({ row, col });
+        this.flowMap[row][col] = { row, col };
+
+        while (frontier.length > 0) {
+            const cell = frontier.shift();
+
+            this.getWalkableNeighbors(cell).forEach(next => {
+                if (this.flowMap[next.row][next.col] === false) {
+                    frontier.push(next);
+                    this.flowMap[next.row][next.col] = cell;
+                }
+            });
+        }
+        this.flowMap[row][col] = false;
+    }
+
 }
