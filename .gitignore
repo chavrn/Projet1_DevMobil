@@ -1,0 +1,8 @@
+# IDE (WebStorm / IntelliJ)
+.idea/
+
+# macOS
+.DS_Store
+
+# Dépendances éventuelles
+node_modules/
