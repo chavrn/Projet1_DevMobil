@@ -8,11 +8,17 @@ un chemin calculé par parcours en largeur (BFS) et animé avec des tweens et `l
 
 ## Lancer le projet
 
-Ouvrir `index.html` avec un serveur local (ex. extension Live Server, ou `npx serve .`),
-les modules ES ne fonctionnant pas en `file://`.
+Les modules ES ne fonctionnent pas en `file://` : lancer un serveur local à la racine, par exemple
+
+```sh
+php -S 127.0.0.1:8080
+```
+
+puis ouvrir http://127.0.0.1:8080
 
 ## Structure
 
 - `index.html` — page et canvas
-- `js/main.js` — point d'entrée
-- `js/class/` — classes (Automaton, AutomatonWithPathfinding, Circle, Vector2D, Tweens…)
+- `index.js` — point d'entrée (initialisation et boucle MainLoop)
+- `class/` — classes (Automaton, AutomatonWithPathfinding, Circle, Vector2D, Tweens…)
+- `lib/` — bibliothèques (mainloop, fonctions mathématiques)
