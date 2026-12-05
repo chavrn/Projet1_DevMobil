@@ -4,6 +4,7 @@ import Tweens from "./class/Tweens.js";
 import Circle from "./class/Circle.js";
 import Vector2D from "./class/Vector2D.js";
 import CellConverter from "./class/CellConverter.js";
+import PathFollower from "./class/PathFollower.js";
 
 // Init canvas
 const canvas = document.querySelector("canvas");
@@ -32,6 +33,8 @@ do {
 
 const terrainRenderer = new TerrainRenderer({ automaton: terrain, ctx, cellSize });
 
+const tweens = new Tweens();
+
 // Circle
 const converter = new CellConverter({ cellSize });
 const circle = new Circle({
@@ -41,22 +44,34 @@ const circle = new Circle({
   velocity: new Vector2D(),
 });
 
-const tweens = new Tweens();
-
 // Destination
-let circleCell = startCell;
-let destination = null;
+const follower = new PathFollower({ circle, cell: startCell, terrain, converter, tweens });let destination = null;
 let isDestinationReachable = true;
 
+// canvas.addEventListener("pointerdown", (event) => {
+//   const cell = converter.positionToCell({ x: event.offsetX, y: event.offsetY });
+//   if (!terrain.isWalkable(cell)) return;
+//
+//   destination = cell;
+//   terrain.flowFieldTo(cell.row, cell.col);
+//
+//   const isAlreadyThere = cell.row === circleCell.row && cell.col === circleCell.col;
+//   isDestinationReachable = isAlreadyThere || terrain.getNextCell(circleCell) !== false;
+// });
+
 canvas.addEventListener("pointerdown", (event) => {
+  if (follower.isMoving) return;
+
   const cell = converter.positionToCell({ x: event.offsetX, y: event.offsetY });
   if (!terrain.isWalkable(cell)) return;
 
   destination = cell;
   terrain.flowFieldTo(cell.row, cell.col);
 
-  const isAlreadyThere = cell.row === circleCell.row && cell.col === circleCell.col;
-  isDestinationReachable = isAlreadyThere || terrain.getNextCell(circleCell) !== false;
+  isDestinationReachable = follower.isAt(cell) || terrain.getNextCell(follower.cell) !== false;
+  if (isDestinationReachable) {
+    follower.followFlow();
+  }
 });
 
 // Main loop
