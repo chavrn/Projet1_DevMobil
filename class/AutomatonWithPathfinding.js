@@ -61,5 +61,15 @@ export default class AutomatonWithPathfinding extends Automaton { //Fille de Aut
         this.flowMap[row][col] = false;
     }
 
+    //is walkable = isAlive + isValidIndex
+    isWalkable({ row, col }) {
+        return this.matrix.isValidIndex(row, col) && this.isAlive(row, col);
+    }
+
+    //next cell dispo dans le flowmap
+    getNextCell({ row, col }) {
+        return this.flowMap[row][col];
+    }
+
 
 }

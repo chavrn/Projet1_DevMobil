@@ -43,6 +43,22 @@ const circle = new Circle({
 
 const tweens = new Tweens();
 
+// Destination
+let circleCell = startCell;
+let destination = null;
+let isDestinationReachable = true;
+
+canvas.addEventListener("pointerdown", (event) => {
+  const cell = converter.positionToCell({ x: event.offsetX, y: event.offsetY });
+  if (!terrain.isWalkable(cell)) return;
+
+  destination = cell;
+  terrain.flowFieldTo(cell.row, cell.col);
+
+  const isAlreadyThere = cell.row === circleCell.row && cell.col === circleCell.col;
+  isDestinationReachable = isAlreadyThere || terrain.getNextCell(circleCell) !== false;
+});
+
 // Main loop
 function tickUpdate(dt) {
   tweens.update(dt);
@@ -51,6 +67,9 @@ function tickUpdate(dt) {
 function tickRender() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   terrainRenderer.draw();
+  if (destination) {
+    terrainRenderer.drawDestination(destination, isDestinationReachable);
+  }
   ctx.save();
   circle.draw(ctx);
   ctx.restore();
