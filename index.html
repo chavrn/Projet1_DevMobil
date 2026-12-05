@@ -9,20 +9,85 @@
     * {
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      background-color: #141414;
+      color: #f0f0f0;
+      font-family: system-ui, sans-serif;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+    }
+    .toolbar h1 {
+      font-size: 1.5rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .controls button {
+      padding: 0.5rem 1rem;
+      font: inherit;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 1.5rem 1.5rem;
     }
     canvas {
-      touch-action: none;
-      width: 100dvw;
-      height: 100dvh;
       display: block;
-      background-color: black;
+      touch-action: none;
+      border-radius: 0.5rem;
+    }
+    @media (max-width: 600px) {
+      .toolbar {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+      }
+      .toolbar h1 {
+        font-size: 1.25rem;
+      }
+      .controls {
+        width: 100%;
+      }
+      .controls button {
+        flex: 1;
+      }
+      .stage {
+        margin: 0 1rem 1rem;
+      }
     }
   </style>
   <script src="lib/mainloop.min.js"></script>
   <script type="module" src="index.js"></script>
 </head>
 <body>
-  <canvas>
-  </canvas>
+<header class="toolbar">
+  <h1>Recherche de chemin</h1>
+  <div class="controls">
+    <button id="theme-button" type="button"></button>
+  </div>
+</header>
+<main class="stage">
+  <canvas></canvas>
+</main>
 </body>
 </html>

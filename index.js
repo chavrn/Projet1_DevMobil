@@ -5,18 +5,21 @@ import Circle from "./class/Circle.js";
 import Vector2D from "./class/Vector2D.js";
 import CellConverter from "./class/CellConverter.js";
 import PathFollower from "./class/PathFollower.js";
+import Sprite from "./class/Sprite.js";
+import ThemeController from "./class/ThemeController.js";
+import ImageTerrainRenderer from "./class/ImageTerrainRenderer.js";
 
-// Init canvas
+// Init canvas (sized to fit an exact number of cells)
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
-ctx.canvas.width = ctx.canvas.clientWidth;
-ctx.canvas.height = ctx.canvas.clientHeight;
+const stage = document.querySelector(".stage");
 
-// Terrain generation (cave-like rule B678/S345678)
-const cellSize = 20;
+const cellSize = 32;
 const generations = 8;
-const rows = Math.floor(ctx.canvas.height / cellSize);
-const cols = Math.floor(ctx.canvas.width / cellSize);
+const rows = Math.floor(stage.clientHeight / cellSize);
+const cols = Math.floor(stage.clientWidth / cellSize);
+canvas.width = cols * cellSize;
+canvas.height = rows * cellSize;
 
 const terrain = new AutomatonWithPathfinding({
   rows,
@@ -46,7 +49,41 @@ const circle = new Circle({
 
 // Destination
 const follower = new PathFollower({ circle, cell: startCell, terrain, converter, tweens });let destination = null;
-let isDestinationReachable = true;
+
+// Themes
+function loadImage(src) {
+  const image = new Image();
+  image.src = src;
+  return image;
+}
+
+const ellie = new Sprite({
+  position: circle.position.clone(),
+  radius: cellSize * 0.6,
+  velocity: new Vector2D(),
+  image: loadImage("assets/tlou/ellie.png"),
+});
+
+const tlouRenderer = new ImageTerrainRenderer({
+  automaton: terrain,
+  ctx,
+  cellSize,
+  colorFree: '#4b5320',
+  colorWall: '#1c1f1a',
+  destinationImage: loadImage("assets/tlou/joel.png"),
+  wallImage: loadImage("assets/tlou/clicker.png"),
+});
+
+const themeController = new ThemeController({
+  button: document.querySelector("#theme-button"),
+  follower,
+  themes: [
+    { buttonLabel: "Mode The Last of Us", player: circle, renderer: terrainRenderer },
+    { buttonLabel: "Mode classique", player: ellie, renderer: tlouRenderer },
+  ],
+});
+
+  let isDestinationReachable = true;
 
 // canvas.addEventListener("pointerdown", (event) => {
 //   const cell = converter.positionToCell({ x: event.offsetX, y: event.offsetY });
@@ -81,12 +118,15 @@ function tickUpdate(dt) {
 
 function tickRender() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  terrainRenderer.draw();
+
+  const renderer = themeController.getCurrentTheme().renderer;
+  renderer.draw();
   if (destination) {
-    terrainRenderer.drawDestination(destination, isDestinationReachable);
+    renderer.drawDestination(destination, isDestinationReachable);
   }
+
   ctx.save();
-  circle.draw(ctx);
+  follower.circle.draw(ctx);
   ctx.restore();
 }
 

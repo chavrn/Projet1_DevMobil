@@ -14,6 +14,10 @@ export default class PathFollower {
         return this.cell.row === row && this.cell.col === col;
     }
 
+    setCircle(circle) {
+        this.circle = circle;
+    }
+
     followFlow() {
         const nextCell = this.terrain.getNextCell(this.cell);
         if (nextCell === false) {
