@@ -2,6 +2,22 @@ import Automaton from "./Automaton.js";
 
 export default class AutomatonWithPathfinding extends Automaton { //Fille de Automaton
 
+    generate(generations) { //remplissage aléatoire de la matrice
+        this.addRandomLive();
+        for (let i = 0; i < generations; i++) {
+            this.applyRule();
+        }
+    }
+
+    getRandomFreeCell() { //liste des cases libres => 1 case aleatoire
+        const freeCells = [];
+        this.matrix.forEach((row, col) => {
+            if (this.isAlive(row, col)) freeCells.push({ row, col });
+        });
+        if (freeCells.length === 0) return null;
+        return freeCells[Math.floor(Math.random() * freeCells.length)];
+    }
+
     getWalkableNeighbors({ row, col }) {
         const neighbors = [];
         for (const [nextRow, nextCol] of this.matrix.getNeighborhoodIndexes(row, col)) {
@@ -44,5 +60,6 @@ export default class AutomatonWithPathfinding extends Automaton { //Fille de Aut
         }
         this.flowMap[row][col] = false;
     }
+
 
 }
