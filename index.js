@@ -22,16 +22,16 @@ canvas.width = cols * cellSize;
 canvas.height = rows * cellSize;
 
 const terrain = new AutomatonWithPathfinding({
-  rows,
-  cols,
-  aliveProbability: 0.55,
-  birth: [6, 7, 8],
-  survival: [3, 4, 5, 6, 7, 8],
+    rows,
+    cols,
+    aliveProbability: 0.55,
+    birth: [6, 7, 8],
+    survival: [3, 4, 5, 6, 7, 8],
 });
 let startCell; //si aucune case libre terrain regen
 do {
-  terrain.generate(generations);
-  startCell = terrain.getRandomFreeCell();
+    terrain.generate(generations);
+    startCell = terrain.getRandomFreeCell();
 } while (startCell === null);
 
 const terrainRenderer = new TerrainRenderer({ automaton: terrain, ctx, cellSize });
@@ -41,49 +41,51 @@ const tweens = new Tweens();
 // Circle
 const converter = new CellConverter({ cellSize });
 const circle = new Circle({
-  position: converter.cellToPosition(startCell),
-  radius: cellSize * 0.35,
-  color: '#d94f30',
-  velocity: new Vector2D(),
+    position: converter.cellToPosition(startCell),
+    radius: cellSize * 0.35,
+    color: '#d94f30',
+    velocity: new Vector2D(),
 });
 
+const follower = new PathFollower({ circle, cell: startCell, terrain, converter, tweens });
+
 // Destination
-const follower = new PathFollower({ circle, cell: startCell, terrain, converter, tweens });let destination = null;
+let destination = null;
 
 // Themes
 function loadImage(src) {
-  const image = new Image();
-  image.src = src;
-  return image;
+    const image = new Image();
+    image.src = src;
+    return image;
 }
 
 const ellie = new Sprite({
-  position: circle.position.clone(),
-  radius: cellSize * 0.6,
-  velocity: new Vector2D(),
-  image: loadImage("assets/tlou/ellie.png"),
+    position: circle.position.clone(),
+    radius: cellSize * 0.6,
+    velocity: new Vector2D(),
+    image: loadImage("assets/tlou/ellie.png"),
 });
 
 const tlouRenderer = new ImageTerrainRenderer({
-  automaton: terrain,
-  ctx,
-  cellSize,
-  colorFree: '#4b5320',
-  colorWall: '#1c1f1a',
-  destinationImage: loadImage("assets/tlou/joel.png"),
-  wallImage: loadImage("assets/tlou/clicker.png"),
+    automaton: terrain,
+    ctx,
+    cellSize,
+    colorFree: '#4b5320',
+    colorWall: '#1c1f1a',
+    destinationImage: loadImage("assets/tlou/joel.png"),
+    wallImage: loadImage("assets/tlou/clicker.png"),
 });
 
 const themeController = new ThemeController({
-  button: document.querySelector("#theme-button"),
-  follower,
-  themes: [
-    { buttonLabel: "Mode The Last of Us", player: circle, renderer: terrainRenderer },
-    { buttonLabel: "Mode classique", player: ellie, renderer: tlouRenderer },
-  ],
+    button: document.querySelector("#theme-button"),
+    follower,
+    themes: [
+        { buttonLabel: "Mode The Last of Us", player: circle, renderer: terrainRenderer },
+        { buttonLabel: "Mode classique", player: ellie, renderer: tlouRenderer },
+    ],
 });
 
-  let isDestinationReachable = true;
+let isDestinationReachable = true;
 
 // canvas.addEventListener("pointerdown", (event) => {
 //   const cell = converter.positionToCell({ x: event.offsetX, y: event.offsetY });
@@ -97,37 +99,37 @@ const themeController = new ThemeController({
 // });
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (follower.isMoving) return;
+    if (follower.isMoving) return;
 
-  const cell = converter.positionToCell({ x: event.offsetX, y: event.offsetY });
-  if (!terrain.isWalkable(cell)) return;
+    const cell = converter.positionToCell({ x: event.offsetX, y: event.offsetY });
+    if (!terrain.isWalkable(cell)) return;
 
-  destination = cell;
-  terrain.flowFieldTo(cell.row, cell.col);
+    destination = cell;
+    terrain.flowFieldTo(cell.row, cell.col);
 
-  isDestinationReachable = follower.isAt(cell) || terrain.getNextCell(follower.cell) !== false;
-  if (isDestinationReachable) {
-    follower.followFlow();
-  }
+    isDestinationReachable = follower.isAt(cell) || terrain.getNextCell(follower.cell) !== false;
+    if (isDestinationReachable) {
+        follower.followFlow();
+    }
 });
 
 // Main loop
 function tickUpdate(dt) {
-  tweens.update(dt);
+    tweens.update(dt);
 }
 
 function tickRender() {
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-  const renderer = themeController.getCurrentTheme().renderer;
-  renderer.draw();
-  if (destination) {
-    renderer.drawDestination(destination, isDestinationReachable);
-  }
+    const renderer = themeController.getCurrentTheme().renderer;
+    renderer.draw();
+    if (destination) {
+        renderer.drawDestination(destination, isDestinationReachable);
+    }
 
-  ctx.save();
-  follower.circle.draw(ctx);
-  ctx.restore();
+    ctx.save();
+    follower.circle.draw(ctx);
+    ctx.restore();
 }
 
 // //TEST temp de cases
@@ -157,6 +159,6 @@ MainLoop
     .start();
 
 document.addEventListener("visibilitychange", () => {
-  document.hidden ? MainLoop.stop() : MainLoop.start();
+    document.hidden ? MainLoop.stop() : MainLoop.start();
 });
 
