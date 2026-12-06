@@ -18,7 +18,7 @@ export default class AutomatonWithPathfinding extends Automaton { //Fille de Aut
         return freeCells[Math.floor(Math.random() * freeCells.length)];
     }
 
-    getWalkableNeighbors({ row, col }) {
+    getWalkableNeighbors({ row, col }) { // voisins vivants et accessibles
         const neighbors = [];
         for (const [nextRow, nextCol] of this.matrix.getNeighborhoodIndexes(row, col)) {
             if (!this.isAlive(nextRow, nextCol)) continue;
@@ -32,7 +32,7 @@ export default class AutomatonWithPathfinding extends Automaton { //Fille de Aut
         return neighbors;
     }
 
-    initFlowMap() {
+    initFlowMap() { //initialisation de la flowmap
         this.flowMap = [];
         for (let row = 0; row < this.rows; row++) {
             this.flowMap[row] = [];
